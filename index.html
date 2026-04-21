@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Combustível: Média de KM e Gastos</title>
+    <style>
+        :root {
+            /* Paleta Azul e Vermelha */
+            --primary: #007bff; /* Azul Elétrico */
+            --primary-glow: rgba(0, 123, 255, 0.4);
+            --accent-red: #ff4d4d; /* Vermelho para valores/gastos */
+            --bg: #0f172a; /* Fundo Azul Noturno Profundo */
+            --card-bg: #1e293b; /* Card Azul Acinzentado */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --mp-blue: #009ee3;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container { width: 100%; max-width: 500px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+            border: 1px solid #334155;
+        }
+
+        .app-title {
+            font-size: 1.5em;
+            font-weight: 800;
+            color: var(--primary);
+            text-align: center;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8em;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 16px;
+            background-color: #0f172a;
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 20px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), #00d4ff);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 17px;
+            cursor: pointer;
+            margin-top: 15px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0, 123, 255, 0.5); }
+
+        .res-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid var(--primary);
+        }
+
+        .res-item span {
+            display: block;
+            font-size: 1.5em;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .res-item.gasto span {
+            color: var(--accent-red);
+            text-shadow: 0 0 8px rgba(255, 77, 77, 0.4);
+        }
+
+        .hist-item {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            border-left: 6px solid var(--primary);
+            border-top: 1px solid #334155;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .fuel-badge {
+            display: inline-block;
+            background: rgba(0, 123, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75em;
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 8px;
+            border: 1px solid var(--primary);
+        }
+
+        .route-info {
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .highlight-red { color: var(--accent-red); font-weight: bold; }
+        .highlight-blue { color: var(--primary); font-weight: bold; }
+
+        .actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 0.85em;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .edit { background: rgba(255,255,255,0.1); color: white; border: 1px solid var(--text-muted); }
+        .delete { background: rgba(255, 77, 77, 0.1); color: var(--accent-red); border: 1px solid var(--accent-red); }
+
+        .apoio-box {
+            margin-top: 40px;
+            padding: 25px;
+            background: rgba(0, 158, 227, 0.05);
+            border: 2px dashed var(--mp-blue);
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .btn-apoio {
+            display: inline-block;
+            background: var(--mp-blue);
+            color: white;
+            padding: 14px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 800;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+
+        .btn-apoio:hover { background: #007eb5; transform: scale(1.05); }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <div class="app-title">Calculadora de Combustível:<br>Média de KM e Gastos</div>
+        
+        <input type="hidden" id="editId" value="-1">
+        
+        <div class="input-row">
+            <div class="input-group">
+                <label>Cidade Origem:</label>
+                <input type="text" id="origem" placeholder="Ex: Três Corações">
+            </div>
+            <div class="input-group">
+                <label>Cidade Destino:</label>
+                <input type="text" id="destino" placeholder="Ex: Florestal">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Tipo de Combustível:</label>
+            <select id="tipoCombustivel">
+                <option value="Gasolina">⛽ Gasolina</option>
+                <option value="Etanol">🌿 Etanol</option>
+                <option value="Diesel">🚛 Diesel</option>
+            </select>
+        </div>
+
+        <div class="input-row">
+            <div class="input-group">
+                <label>Km Rodados:</label>
+                <input type="number" id="km" placeholder="0">
+            </div>
+            <div class="input-group">
+                <label>Litros (L):</label>
+                <input type="number" id="litros" step="0.01" placeholder="0">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Valor do Litro (R$):</label>
+            <input type="number" id="preco" step="0.01" placeholder="0.00">
+        </div>
+
+        <button class="btn-main" id="btnSalvar" onclick="salvar()">Calcular e Salvar</button>
+
+        <div id="resultado" class="res-box" style="display: none;">
+            <div class="res-item">Média <span><span id="resMedia">0</span> km/L</span></div>
+            <div class="res-item gasto">Gasto <span>R$ <span id="resGasto">0</span></span></div>
+        </div>
+    </div>
+
+    <h3 style="color:var(--text-muted); margin-left: 10px; text-transform: uppercase; font-size: 1.1em; letter-spacing: 1px;">📍 Histórico de Viagens</h3>
+    <div id="lista"></div>
+
+    <div class="apoio-box">
+        <p style="font-size: 0.95em; color: var(--text-muted);">🚀 <strong>Gostou do App?</strong><br>Ajude a mantê-lo gratuito e em evolução.</p>
+        <a href="https://mpago.la/2J9pUqf" target="_blank" class="btn-apoio">Apoiar via Mercado Pago</a>
+    </div>
+</div>
+
+<script>
+    // Versão V5 com paleta azul e vermelha
+    let db = JSON.parse(localStorage.getItem('viagens_app_v5')) || [];
+
+    function salvar() {
+        const origem = document.getElementById('origem').value;
+        const destino = document.getElementById('destino').value;
+        const combustivel = document.getElementById('tipoCombustivel').value;
+        const km = parseFloat(document.getElementById('km').value);
+        const litros = parseFloat(document.getElementById('litros').value);
+        const preco = parseFloat(document.getElementById('preco').value);
+        const editId = parseInt(document.getElementById('editId').value);
+
+        if(!origem || !destino || !km || !litros || !preco) {
+            alert("Preencha todos os campos corretamente.");
+            return;
+        }
+
+        const media = (km / litros).toFixed(2);
+        const total = (litros * preco).toFixed(2);
+
+        const registro = { origem, destino, combustivel, km, litros, preco, media, total, data: new Date().toLocaleDateString('pt-BR') };
+
+        if(editId === -1) { db.unshift(registro); } 
+        else { db[editId] = registro; document.getElementById('editId').value = "-1"; document.getElementById('btnSalvar').innerText = "Calcular e Salvar"; }
+
+        localStorage.setItem('viagens_app_v5', JSON.stringify(db));
+        
+        document.getElementById('resMedia').innerText = media;
+        document.getElementById('resGasto').innerText = total;
+        document.getElementById('resultado').style.display = 'grid';
+
+        limpar();
+        render();
+    }
+
+    function render() {
+        const lista = document.getElementById('lista');
+        if (db.length === 0) { lista.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding-top:20px;">Nenhuma viagem salva.</p>'; return; }
+        
+        lista.innerHTML = db.map((item, i) => `
+            <div class="hist-item">
+                <div class="fuel-badge">${item.combustivel}</div>
+                <div class="route-info">➔ ${item.origem} para ${item.destino}</div>
+                <div style="font-size: 0.9em; color: var(--text-muted); line-height:1.6;">
+                    Data: ${item.data} | Distância: ${item.km}km | Litros: ${item.litros}L<br>
+                    Média: <span class="highlight-blue">${item.media} km/L</span> | Gasto: <span class="highlight-red">R$ ${item.total}</span>
+                </div>
+                <div class="actions">
+                    <button class="btn-sm edit" onclick="editar(${i})">Editar</button>
+                    <button class="btn-sm delete" onclick="excluir(${i})">Excluir</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function editar(i) {
+        const item = db[i];
+        document.getElementById('origem').value = item.origem;
+        document.getElementById('destino').value = item.destino;
+        document.getElementById('tipoCombustivel').value = item.combustivel;
+        document.getElementById('km').value = item.km;
+        document.getElementById('litros').value = item.litros;
+        document.getElementById('preco').value = item.preco;
+        document.getElementById('editId').value = i;
+        document.getElementById('btnSalvar').innerText = "Atualizar Viagem";
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function excluir(i) {
+        if(confirm("Deseja apagar este registro permanentemente?")) { db.splice(i, 1); localStorage.setItem('viagens_app_v5', JSON.stringify(db)); render(); }
+    }
+
+    function limpar() {
+        document.getElementById('origem').value = ""; document.getElementById('destino').value = "";
+        document.getElementById('km').value = ""; document.getElementById('litros').value = ""; document.getElementById('preco').value = "";
+    }
+
+    render();
+</script>
+
+</body>
+</html>
